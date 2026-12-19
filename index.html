@@ -1,47 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#081426">
+
+<title>Quick Connect | Location Sharing</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #07111f, #102b49);
+  color: #ffffff;
+  font-family: Arial, sans-serif;
+}
+
+.card {
+  width: 100%;
+  max-width: 410px;
+  padding: 38px 25px;
+  text-align: center;
+  background: #14263d;
+  border: 1px solid #294766;
+  border-radius: 24px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+
+.logo {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22px;
+  background: #203d5d;
+  font-size: 39px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+.subtitle {
+  margin: 15px 0 27px;
+  color: #b4c4d8;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+button {
+  width: 100%;
+  padding: 17px;
+  border: none;
+  border-radius: 13px;
+  background: #1689ef;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+#result {
+  margin-top: 23px;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.map-link {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 12px 17px;
+  border-radius: 10px;
+  background: #203e5d;
+  color: #8ccaff;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.note {
+  margin-top: 25px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #1b3049;
+  color: #b7c7d9;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.footer {
+  margin-top: 25px;
+  color: #8499b2;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="logo">📍</div>
+
+  <h1>Quick Connect</h1>
+
+  <p class="subtitle">
+    Share your current location securely.
+    Tap below to request location access.
+  </p>
+
+  <button id="locationButton" onclick="shareLocation()">
+    Click Here
+  </button>
+
+  <div id="result" role="status" aria-live="polite"></div>
+
+  <div class="note">
+    Your location is accessed only after you grant
+    permission. You can choose whether to share it.
+  </div>
+
+  <div class="footer">
+    Quick Connect • Private Location Sharing
+  </div>
+
+</div>
+
 <script>
 function shareLocation() {
-  const result = document.getElementById("result");
 
-  if (!navigator.geolocation) {
-    result.textContent = "Location is not supported by this browser.";
+  const result = document.getElementById("result");
+  const button = document.getElementById("locationButton");
+
+  if (!window.isSecureContext) {
+    result.textContent =
+      "Please open this website using its HTTPS link.";
     return;
   }
 
-  result.textContent = "Getting your location...";
+  if (!navigator.geolocation) {
+    result.textContent =
+      "Your browser does not support location access.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Getting Location...";
+  result.textContent = "Please wait while your location is requested.";
 
   navigator.geolocation.getCurrentPosition(
+
     function(position) {
+
       const lat = position.coords.latitude;
       const lon = position.coords.longitude;
 
-      const mapLink = "https://www.google.com/maps?q=" + lat + "," + lon;
+      const mapLink =
+        "https://www.google.com/maps?q=" +
+        encodeURIComponent(lat + "," + lon);
 
-      result.innerHTML = `
-        <p>Location obtained successfully!</p>
-        <a href="${mapLink}" target="_blank" rel="noopener">
-          View Location on Google Maps
-        </a>
-      `;
+      result.textContent = "";
+
+      const message = document.createElement("p");
+      message.textContent = "Location obtained successfully!";
+      result.appendChild(message);
+
+      const link = document.createElement("a");
+      link.href = mapLink;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.className = "map-link";
+      link.textContent = "View Location on Google Maps";
+
+      result.appendChild(link);
+
+      button.disabled = false;
+      button.textContent = "Click Here";
     },
 
     function(error) {
-      let message = "";
 
-      switch(error.code) {
+      let message;
+
+      switch (error.code) {
+
         case 1:
-          message = "Location permission denied. Please allow location access.";
+          message = "Location permission denied. Allow location access in browser settings.";
           break;
+
         case 2:
-          message = "Location unavailable. Check your phone GPS.";
+          message = "Location unavailable. Please check your phone GPS.";
           break;
+
         case 3:
-          message = "Location request timed out. Try again.";
+          message = "Request timed out. Please try again.";
           break;
+
         default:
-          message = "Unable to get location.";
+          message = "Unable to get location. Please try again.";
       }
 
       result.textContent = message;
+      button.disabled = false;
+      button.textContent = "Try Again";
     },
 
     {
@@ -49,6 +226,10 @@ function shareLocation() {
       timeout: 30000,
       maximumAge: 0
     }
+
   );
 }
 </script>
+
+</body>
+</html>
