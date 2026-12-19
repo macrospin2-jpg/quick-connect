@@ -1,66 +1,176 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Quick Connect</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
-  background:#101827;
-  color:white;
-  font-family:Arial;
-  text-align:center;
-  padding:50px 20px;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #0b1220;
+  color: white;
+  font-family: Arial, sans-serif;
 }
+
 .card {
-  background:#1e293b;
-  padding:30px 20px;
-  border-radius:20px;
-  max-width:400px;
-  margin:auto;
+  width: 100%;
+  max-width: 390px;
+  padding: 35px 24px;
+  text-align: center;
+  background: #172438;
+  border: 1px solid #293b53;
+  border-radius: 24px;
+  box-shadow: 0 15px 45px #0005;
 }
+
+.logo {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 29px;
+}
+
+.subtitle {
+  color: #a9b8cc;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 14px 0 25px;
+}
+
 button {
-  background:#1688ed;
-  color:white;
-  border:0;
-  padding:15px 25px;
-  border-radius:12px;
-  font-size:17px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 12px;
+  background: #1688ed;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: .6;
+}
+
+#result {
+  margin-top: 22px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: #70baff;
+}
+
+.footer {
+  color: #8293aa;
+  font-size: 12px;
+  margin-top: 25px;
 }
 </style>
 </head>
+
 <body>
+
 <div class="card">
-<h1>Quick Connect</h1>
-<p>Share your current location securely.</p>
-<button onclick="shareLocation()">Share Location</button>
-<p id="result"></p>
+
+  <div class="logo">📍</div>
+
+  <h1>Quick Connect</h1>
+
+  <p class="subtitle">
+    Share your current location securely.
+    Your permission is required before location access.
+  </p>
+
+  <button id="shareBtn" onclick="shareLocation()">
+    Share My Location
+  </button>
+
+  <div id="result" aria-live="polite"></div>
+
+  <div class="footer">
+    Quick Connect • Private Location Sharing
+  </div>
+
 </div>
+
 <script>
 function shareLocation() {
   const result = document.getElementById("result");
+  const button = document.getElementById("shareBtn");
 
   if (!navigator.geolocation) {
-    result.textContent = "Location not supported.";
+    result.textContent = "Location is not supported.";
     return;
   }
 
-  result.textContent = "Requesting permission...";
+  button.disabled = true;
+  result.textContent = "Requesting location permission...";
 
   navigator.geolocation.getCurrentPosition(
-    function(pos) {
-      const lat = pos.coords.latitude;
-      const lon = pos.coords.longitude;
-      result.innerHTML =
-        "Location received!<br><br>" +
-        '<a style="color:#60a5fa" target="_blank" href="https://maps.google.com/?q=' +
-        lat + ',' + lon + '">View on Google Maps</a>';
+    function(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+
+      const mapLink =
+        "https://www.google.com/maps?q=" + lat + "," + lon;
+
+      result.innerHTML = `
+        <p>Location obtained successfully!</p>
+        <a href="${mapLink}" target="_blank" rel="noopener">
+          View your location on Google Maps
+        </a>
+        <p>
+          <button onclick="shareMap('${mapLink}')">
+            Share Location
+          </button>
+        </p>
+      `;
+
+      button.disabled = false;
     },
-    function() {
-      result.textContent = "Location permission denied or unavailable.";
+
+    function(error) {
+      result.textContent =
+        "Location unavailable. Please check GPS and permission.";
+      button.disabled = false;
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 0
     }
   );
 }
+
+function shareMap(link) {
+  if (navigator.share) {
+    navigator.share({
+      title: "My Location",
+      url: link
+    });
+  } else {
+    window.open(link, "_blank");
+  }
+}
 </script>
+
 </body>
 </html>
