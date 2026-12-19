@@ -7,9 +7,7 @@
 <title>Quick Connect</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -31,7 +29,6 @@ body {
   background: #172438;
   border: 1px solid #293b53;
   border-radius: 24px;
-  box-shadow: 0 15px 45px #0005;
 }
 
 .logo {
@@ -39,10 +36,7 @@ body {
   margin-bottom: 12px;
 }
 
-h1 {
-  margin: 0;
-  font-size: 29px;
-}
+h1 { margin: 0; font-size: 29px; }
 
 .subtitle {
   color: #a9b8cc;
@@ -63,19 +57,13 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: .6;
-}
-
 #result {
   margin-top: 22px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-a {
-  color: #70baff;
-}
+a { color: #70baff; }
 
 .footer {
   color: #8293aa;
@@ -86,9 +74,7 @@ a {
 </head>
 
 <body>
-
 <div class="card">
-
   <div class="logo">📍</div>
 
   <h1>Quick Connect</h1>
@@ -98,29 +84,26 @@ a {
     Your permission is required before location access.
   </p>
 
-  <button id="shareBtn" onclick="shareLocation()">
-    Share My Location
+  <button onclick="shareLocation()">
+    Click Here
   </button>
 
-  <div id="result" aria-live="polite"></div>
+  <div id="result"></div>
 
   <div class="footer">
     Quick Connect • Private Location Sharing
   </div>
-
 </div>
 
 <script>
 function shareLocation() {
   const result = document.getElementById("result");
-  const button = document.getElementById("shareBtn");
 
   if (!navigator.geolocation) {
     result.textContent = "Location is not supported.";
     return;
   }
 
-  button.disabled = true;
   result.textContent = "Requesting location permission...";
 
   navigator.geolocation.getCurrentPosition(
@@ -134,24 +117,14 @@ function shareLocation() {
       result.innerHTML = `
         <p>Location obtained successfully!</p>
         <a href="${mapLink}" target="_blank" rel="noopener">
-          View your location on Google Maps
+          View Location on Google Maps
         </a>
-        <p>
-          <button onclick="shareMap('${mapLink}')">
-            Share Location
-          </button>
-        </p>
       `;
-
-      button.disabled = false;
     },
-
-    function(error) {
+    function() {
       result.textContent =
-        "Location unavailable. Please check GPS and permission.";
-      button.disabled = false;
+        "Location permission denied or unavailable.";
     },
-
     {
       enableHighAccuracy: true,
       timeout: 20000,
@@ -159,18 +132,6 @@ function shareLocation() {
     }
   );
 }
-
-function shareMap(link) {
-  if (navigator.share) {
-    navigator.share({
-      title: "My Location",
-      url: link
-    });
-  } else {
-    window.open(link, "_blank");
-  }
-}
 </script>
-
 </body>
 </html>
