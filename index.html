@@ -1,118 +1,20 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quick Connect</title>
-
-<style>
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: #0b1220;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-.card {
-  width: 100%;
-  max-width: 390px;
-  padding: 35px 24px;
-  text-align: center;
-  background: #172438;
-  border: 1px solid #293b53;
-  border-radius: 24px;
-}
-
-.logo {
-  font-size: 48px;
-  margin-bottom: 12px;
-}
-
-h1 { margin: 0; font-size: 29px; }
-
-.subtitle {
-  color: #a9b8cc;
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 14px 0 25px;
-}
-
-button {
-  width: 100%;
-  padding: 16px;
-  border: 0;
-  border-radius: 12px;
-  background: #1688ed;
-  color: white;
-  font-size: 16px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#result {
-  margin-top: 22px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-a { color: #70baff; }
-
-.footer {
-  color: #8293aa;
-  font-size: 12px;
-  margin-top: 25px;
-}
-</style>
-</head>
-
-<body>
-<div class="card">
-  <div class="logo">📍</div>
-
-  <h1>Quick Connect</h1>
-
-  <p class="subtitle">
-    Share your current location securely.
-    Your permission is required before location access.
-  </p>
-
-  <button onclick="shareLocation()">
-    Click Here
-  </button>
-
-  <div id="result"></div>
-
-  <div class="footer">
-    Quick Connect • Private Location Sharing
-  </div>
-</div>
-
 <script>
 function shareLocation() {
   const result = document.getElementById("result");
 
   if (!navigator.geolocation) {
-    result.textContent = "Location is not supported.";
+    result.textContent = "Location is not supported by this browser.";
     return;
   }
 
-  result.textContent = "Requesting location permission...";
+  result.textContent = "Getting your location...";
 
   navigator.geolocation.getCurrentPosition(
     function(position) {
       const lat = position.coords.latitude;
       const lon = position.coords.longitude;
 
-      const mapLink =
-        "https://www.google.com/maps?q=" + lat + "," + lon;
+      const mapLink = "https://www.google.com/maps?q=" + lat + "," + lon;
 
       result.innerHTML = `
         <p>Location obtained successfully!</p>
@@ -121,17 +23,32 @@ function shareLocation() {
         </a>
       `;
     },
-    function() {
-      result.textContent =
-        "Location permission denied or unavailable.";
+
+    function(error) {
+      let message = "";
+
+      switch(error.code) {
+        case 1:
+          message = "Location permission denied. Please allow location access.";
+          break;
+        case 2:
+          message = "Location unavailable. Check your phone GPS.";
+          break;
+        case 3:
+          message = "Location request timed out. Try again.";
+          break;
+        default:
+          message = "Unable to get location.";
+      }
+
+      result.textContent = message;
     },
+
     {
       enableHighAccuracy: true,
-      timeout: 20000,
+      timeout: 30000,
       maximumAge: 0
     }
   );
 }
 </script>
-</body>
-</html>
